@@ -1,10 +1,10 @@
 import { HttpClient } from '@angular/common/http';
 import { Component, inject, OnInit } from '@angular/core';
-import { Pokemon } from '../../models/pokemon';
-import { mapeamentoDeCoresPorTipo } from '../../util/mapeamento-de-cores-por-tipo';
 import { NgClass } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { converterParaTitleCase } from '../../util/converter-para-title-case';
+import { Pokemon } from '../../../models/pokemon';
+import { converterParaTitleCase } from '../../../util/converterParaTitleCase';
+import { mapeamentoDeCoresPorTipo } from '../../../util/mapeamento-de-cores-por-tipo';
 
 @Component({
   selector: 'app-listagem-pokemons',
