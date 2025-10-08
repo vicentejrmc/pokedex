@@ -1,58 +1,36 @@
 import { HttpClient } from '@angular/common/http';
 import { Component, inject, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { DetalhesDoPokemon, SonsDoPokemon } from '../../models/pokemon';
-import { converterParaTitleCase } from '../../util/converterParaTitleCase';
-import { NgClass } from '@angular/common';
+import { DetalhesDoPokemon } from '../../models/pokemon';
+import { AsyncPipe, NgClass } from '@angular/common';
 import { mapeamentoDeCoresPorTipo } from '../../util/mapeamento-de-cores-por-tipo';
+import { PokeApiService } from '../../services/poke-api-service';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'app-detalhes-pokemon',
-  imports: [NgClass],
+  imports: [NgClass, AsyncPipe],
   templateUrl: './detalhes-pokemons.html'
 })
 export class DetalhesPokemon implements OnInit {
-  public detalhesDoPokemon?: DetalhesDoPokemon;
+  public detalhesDoPokemon$?: Observable<DetalhesDoPokemon>;
   public mapeamentoDeCoresPorTipo = mapeamentoDeCoresPorTipo;
 
   private readonly url: string = "https://pokeapi.co/api/v2/pokemon";
 
   private readonly http = inject(HttpClient);
   private readonly route = inject(ActivatedRoute);
+  private readonly pokeApiService = inject(PokeApiService);
 
   ngOnInit(): void {
-    const pokemonId = this.route.snapshot.paramMap.get("id");
+    const pokemonIdParam = this.route.snapshot.paramMap.get("id");
 
-    const urlCompleto = `${this.url}/${pokemonId}`
+    if(!pokemonIdParam)
+      throw new Error ('Os detalhes do Pokemom não foram encontrados.')
 
-    this.http.get(urlCompleto).subscribe(objDetalhes => {
-      this.detalhesDoPokemon = this.mapearDetalhesDoPokemon(objDetalhes);
+    const pokemonId = parseInt(pokemonIdParam);
 
-      console.log(this.detalhesDoPokemon);
-    })
+    this.detalhesDoPokemon$ = this.pokeApiService.selecionarDetalhesPorkemon(pokemonId);
   }
 
-  private mapearDetalhesDoPokemon(obj: any): DetalhesDoPokemon {
-    const sprites: string[] = [
-        obj.sprites.front_default,
-        obj.sprites.back_default,
-        obj.sprites.front_shiny,
-        obj.sprites.back_shiny,
-        obj.sprites.other.dream_world.front_default,
-        obj.sprites.other["official-artwork"].front_default,
-    ];
-
-     return { 
-      id: obj.id,
-      nome: converterParaTitleCase(obj.name),
-      urlSprite: obj.sprites.front_default,
-      tipos: obj.types.map((x: any) => converterParaTitleCase(x.type.name)),
-      sons: this.mapearSonsDoPokemon(obj.cries),
-      sprites: sprites
-    };
-  }
-
-  private mapearSonsDoPokemon(obj: any): SonsDoPokemon {
-    return { atual: obj.latest, antigo: obj.legacy }
-  }
 }
